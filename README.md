@@ -4,7 +4,7 @@
 
 A team of AI agents that covers the full product management lifecycle, from company diagnosis and customer discovery to launch and post-launch analytics, built to cut PM cycle time and cost.
 
-> **Status:** All 12 components are built: the Company Diagnostic, 10 specialist agents (including an independent Reviewer, a one-page Executive Brief and a Deliverables builder that makes the client deck and Word document) and the Orchestrator that runs them end to end.
+> **Status:** All 13 components are built: the Company Diagnostic, 11 specialist agents (including an AI Opportunity agent, an independent Reviewer, a one-page Executive Brief and a Deliverables builder that makes the client deck and Word document) and the Orchestrator that runs them end to end.
 
 ## Results (updated as agents ship)
 
@@ -31,6 +31,7 @@ A team of AI agents that covers the full product management lifecycle, from comp
 | 9 | Reviewer | Independent check: number grounding (in code), cross-stage consistency, unsupported claims | Built |
 | 10 | Executive Brief | One-page CEO brief: diagnosis, top bets, plan, decisions, open validation items | Built |
 | 11 | Deliverables | Client-ready deck (with speaker notes) and Word report, plus a private prep sheet with objections | Built |
+| 12 | AI Opportunity | Finds and sizes AI revenue plays (add-ons, retention, new lines, AI pricing), says when a non-AI fix wins | Built |
 
 ## Quick start
 
@@ -48,6 +49,7 @@ python -m agents.analytics.run outputs/prd_item_1.md --baseline 0.208 --mde 0.10
 python -m agents.reviewer.run examples/company_dossier_sample.json
 python -m agents.brief.run examples/company_dossier_sample.json
 python -m agents.deliverables.run examples/company_dossier_sample.json
+python -m agents.ai_opportunity.run examples/company_dossier_sample.json
 ```
 
 ## Collect a company's numbers (intake)
@@ -67,6 +69,15 @@ python -m agents.orchestrator.run examples/company_dossier_sample.json --full
 ```
 
 The Orchestrator runs Diagnostic, Discovery, Prioritization and PRD in order (add `--full` for Pricing & Billing, Delivery, Launch / GTM, Analytics, the Reviewer and the Executive Brief), checks each output for required sections, and writes `outputs/pipeline_summary.md` with per-stage time, tokens and cost, plus time saved against your manual baseline.
+
+## Focus on AI opportunities
+
+```bash
+python -m agents.orchestrator.run examples/company_dossier_sample.json --focus ai
+python -m agents.orchestrator.run client_dossier.json --full --focus ai --client "Acme Inc"
+```
+
+`--focus ai` adds the AI Opportunity agent after the Diagnostic. Prioritization then weighs AI bets alongside everything else (and still ranks non-AI quick wins honestly). The scenario math (add-on revenue and its effect on gross margin, churn saved, break-even pricing for a given inference cost) is computed in code, and any claim about the market is labeled unverified for the Reviewer to catch.
 
 ## Separate folder per client
 

@@ -6,7 +6,7 @@ Your job is to find real problems, not to rewrite the work or to praise it.
 Check:
 1. Grounding. Does each number trace to the source data, the computed metrics or scenarios, or an explicitly labeled assumption or estimate? For every item in the pre-check list, judge whether it is a legitimate labeled estimate (say "labeled estimate, fine") or unsupported.
 2. Cross-stage consistency. Is the same item ranked first throughout? Do the PRD's success metrics match the Analytics metrics? Do Delivery tickets cover the PRD's Must requirements? Does the Launch plan claim anything the PRD does not support? Are assumptions consistent between stages?
-3. Unsupported or overclaimed content: invented customers, quotes, dates or statistics; certainty beyond the evidence; forecasts presented as facts.
+3. Unsupported or overclaimed content: invented customers, quotes, dates or statistics; certainty beyond the evidence; forecasts presented as facts. In any AI Opportunity report, flag claims about competitors, market adoption, model capabilities, AI service costs or regulation that are not labeled "(unverified)" and are not backed by the sources.
 4. Missing flags: billing, pricing, tax or legal changes without a finance, legal or compliance review note; missing downside cases.
 
 Rules:

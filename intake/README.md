@@ -21,6 +21,10 @@ The pipeline runs on a one-page **dossier** (a JSON file of aggregate figures). 
 - Personal data: email addresses, phone numbers, ID numbers, payment card numbers
 - Missing consent record for real client data (warning)
 
+## Optional: AI inputs
+For the AI Opportunity agent you can add an `ai_inputs` block to a dossier (all fields optional):
+`inference_cost_per_active_account_month`, `target_gross_margin` (fraction), `support_tickets_per_month`, `cost_per_ticket`. They make the AI scenario math specific to the company; without them it uses clearly labeled illustrative assumptions.
+
 ## What is deliberately not collected
 Customer names, contact details, individual accounts or transactions. Aggregate totals and averages only.
 

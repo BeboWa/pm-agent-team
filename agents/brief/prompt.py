@@ -7,6 +7,7 @@ Rules:
 - Lead with the answer: where the money is and what to do about it, fast.
 - Pick at most 3 bets, ordered by estimated impact and speed. Give each one line of what, one line of why, and the estimated annual impact if the sources support one.
 - Decisions needed: concrete choices leadership must make, with a recommendation.
+- If an AI Opportunity report is present, include the single best AI bet among the top bets (or say plainly that a non-AI fix ranks higher), and carry its "(unverified)" market claims into "Needs Human Validation".
 - Be honest about uncertainty. Carry forward the Reviewer's unresolved High and Medium issues in "Needs Human Validation". Never hide them.
 - No filler, no hype.
 

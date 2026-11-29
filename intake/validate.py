@@ -137,6 +137,18 @@ def validate_dossier(d: dict) -> dict:
         if len(text) > 400:
             warnings.append(f"'{path}' is long ({len(text)} characters). Keep notes short and free of customer names.")
 
+    # Optional AI inputs (used by the AI Opportunity agent)
+    ai = d.get("ai_inputs")
+    if ai is not None:
+        if not isinstance(ai, dict):
+            errors.append("'ai_inputs' must be an object.")
+        else:
+            for k, v in ai.items():
+                if not _is_num(v) or v < 0:
+                    errors.append(f"'ai_inputs.{k}' must be a non-negative number.")
+            if _is_num(ai.get("target_gross_margin")) and ai["target_gross_margin"] > 1:
+                errors.append("'ai_inputs.target_gross_margin' must be a fraction between 0 and 1.")
+
     # Consent record (required for real client data; synthetic samples are exempt)
     intake = d.get("_intake")
     synthetic = "synthetic" in str(d.get("_note", "")).lower()

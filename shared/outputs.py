@@ -7,6 +7,7 @@ from shared.paths import out_dir
 STAGE_FILES = [
     ("Company Diagnostic", "diagnostic_report.md"),
     ("Pricing & Billing", "pricing_billing_report.md"),
+    ("AI Opportunity", "ai_opportunity_report.md"),
     ("Discovery", "discovery_report.md"),
     ("Prioritization", "prioritization_report.md"),
     ("PRD", "prd_item_1.md"),

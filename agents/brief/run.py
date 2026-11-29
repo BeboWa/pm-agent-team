@@ -16,7 +16,7 @@ from agents.pricing_billing.pricing_math import pricing_scenarios
 from .prompt import SYSTEM_PROMPT
 
 EXCERPT_CHARS = 6000  # long operational reports are excerpted; strategy reports are included in full
-FULL_STAGES = {"Company Diagnostic", "Pricing & Billing", "Prioritization"}
+FULL_STAGES = {"Company Diagnostic", "Pricing & Billing", "AI Opportunity", "Prioritization"}
 
 
 def run(reports: dict | None = None, review_text: str | None = None,

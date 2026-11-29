@@ -34,6 +34,7 @@ Rules:
 - Client-facing language: plain, direct, no internal jargon. Never mention "agents", "the pipeline", "the Reviewer" or "AI" on slides.
 - Every number must come from the computed metrics, the computed scenarios, or the reports provided. NEVER introduce a new figure. Label estimates and scenarios as estimates, with the key assumption in a few words.
 - Be honest about uncertainty. Frame everything as hypotheses to validate, not guarantees or forecasts.
+- If an AI Opportunity report is provided, reflect its best bet on the bets slide and its main risks and unverified claims on the risks slide.
 - "notes": 60 to 120 words of speaker notes for the presenter: what to say, which number to emphasize, how to transition.
 - "objections": 6 realistic pushbacks a CEO, CFO or head of product might raise, each with an honest suggested answer that acknowledges what is uncertain and what would prove the point wrong.
 - "validation_items": 4 to 8 things the presenter must double-check before presenting, drawn mainly from the Reviewer's High and Medium issues and from any figure that rests on an assumption. These are private and never shown on slides.

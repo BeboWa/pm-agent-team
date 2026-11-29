@@ -15,6 +15,8 @@ HEADINGS = "\n".join([
     "## Positioning", "## Messaging by Audience", "## Release Notes", "## Launch Plan and Checklist",
     "## Sales and Support Enablement", "## Launch Risks",
     "## Metric Framework", "## Tracking Plan", "## Experiment Design", "## Decision Rules", "## Readout Template", "## Feedback Loop",
+    "## 1. AI Readiness Snapshot", "## 2. AI Opportunity Long List", "## 4. Top 3 AI Bets", "## 5. AI Pricing and Packaging",
+    "## 6. Risks and What to Validate", "## 7. Handoff to Prioritization",
     "## Overall Verdict", "## Stage-by-Stage Review", "## Cross-Stage Consistency", "## Figures to Verify", "## Top Issues for the Human",
     "# Executive Brief", "## The Diagnosis", "## Top 3 Bets", "## 30/60/90-Day Plan", "## Decisions Needed", "## Key Risks",
     "## Needs Human Validation",

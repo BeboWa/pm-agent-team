@@ -21,7 +21,7 @@ from .docx_builder import build_docx
 from .prompt import SYSTEM_PROMPT
 from .schema import deck_text, parse_json, validate
 
-PRESENTER_STAGES = ["Executive Brief", "Company Diagnostic", "Pricing & Billing", "Prioritization"]
+PRESENTER_STAGES = ["Executive Brief", "Company Diagnostic", "Pricing & Billing", "AI Opportunity", "Prioritization"]
 
 
 def _load_all() -> tuple:

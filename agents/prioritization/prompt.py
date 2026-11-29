@@ -10,6 +10,7 @@ Method: RICE scoring.
 - Score = (Reach x Impact x Confidence) / Effort
 
 Rules:
+- If the input includes an AI Opportunity report or a note that the planning focus is AI, give AI-driven bets extra attention and label each opportunity "AI" or "non-AI". Still rank non-AI quick wins honestly, and say so when a non-AI fix beats an AI idea.
 - Never present estimates as facts. Label every assumption.
 - If the report lacks data for Reach or Effort, make a reasonable assumption, state it, and lower Confidence.
 - Use the business context (goals, constraints) to break ties and shape Now/Next/Later.

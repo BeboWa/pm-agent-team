@@ -9,7 +9,7 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Inches, Pt
 
-CLIENT_ORDER = ["Executive Brief", "Company Diagnostic", "Pricing & Billing", "Discovery",
+CLIENT_ORDER = ["Executive Brief", "Company Diagnostic", "Pricing & Billing", "AI Opportunity", "Discovery",
                 "Prioritization", "PRD", "Delivery", "Launch / GTM", "Analytics"]
 
 INLINE = re.compile(r"(\*\*[^*]+\*\*|`[^`]+`|(?<!\*)\*[^*\s][^*]*\*(?!\*)|(?<!\w)_[^_]+_(?!\w))")

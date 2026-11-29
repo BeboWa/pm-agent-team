@@ -7,6 +7,7 @@ Usage:
       --context examples/context_sample.json \
       --manual-minutes 240
   python -m agents.orchestrator.run examples/company_dossier_sample.json --full   # all agents
+  python -m agents.orchestrator.run examples/company_dossier_sample.json --focus ai   # adds the AI Opportunity stage
   python -m agents.orchestrator.run client_dossier.json --full --client "Acme Inc"  # separate folder per client
 """
 import argparse
@@ -30,6 +31,7 @@ from shared.paths import out_dir, out_file, out_path
 from agents.diagnostic.run import run as run_diagnostic
 from agents.discovery.run import run as run_discovery
 from agents.pricing_billing.run import run as run_pricing
+from agents.ai_opportunity.run import run as run_ai
 from agents.prioritization.run import run as run_prioritization
 from agents.prd.run import run as run_prd
 from agents.delivery.run import run as run_delivery
@@ -45,6 +47,8 @@ REQUIRED_SECTIONS = {
                            "Handoff to Prioritization"],
     "Pricing & Billing": ["Current Monetization Model", "Scenario Math", "Recommended Pricing and Packaging",
                           "Billing and Payments Implications", "Migration and Rollout", "Test Plan and Risks"],
+    "AI Opportunity": ["AI Readiness Snapshot", "Opportunity Long List", "Scenario Math", "Top 3 AI Bets",
+                       "AI Pricing and Packaging", "Risks and What to Validate", "Handoff to Prioritization"],
     "Discovery": ["Top Themes", "Evidence by Theme", "Segments Affected", "Open Questions"],
     "Prioritization": ["Ranked Opportunities", "Scoring Rationale", "Now / Next / Later",
                        "Not Doing", "Risks"],
@@ -203,6 +207,7 @@ def main() -> None:
     ap.add_argument("--baseline", type=float, help="Analytics: baseline conversion rate, e.g. 0.208")
     ap.add_argument("--mde", type=float, help="Analytics: relative minimum detectable effect, e.g. 0.10")
     ap.add_argument("--manual-minutes", type=float, help="How long this took you by hand, to compute time saved")
+    ap.add_argument("--focus", choices=["ai"], help="Add a focus area. ai: run the AI Opportunity agent and have Prioritization weigh AI bets")
     ap.add_argument("--no-log", action="store_true", help="Do not append a row to evals/results.csv")
     ap.add_argument("--client", help="Client name: saves everything under runs/<client>/<timestamp>/ with a manifest")
     ap.add_argument("--runs-dir", default="runs", help="Parent folder for --client runs (default: runs)")
@@ -236,7 +241,7 @@ def main() -> None:
         print(f"Run folder: {run_dir}")
     else:
         inputs = {"dossier": a.dossier, "feedback": a.feedback, "context": a.context}
-    total = 3 + (1 if a.feedback else 0) + (7 if a.full else 0)
+    total = 3 + (1 if a.feedback else 0) + (7 if a.full else 0) + (1 if a.focus == "ai" else 0)
     stages, i = [], 0
     wall_start = time.time()
     try:
@@ -253,6 +258,14 @@ def main() -> None:
             reports["Pricing & Billing"] = pricing["output"]
             combined += "\n\n# Pricing & Billing report\n\n" + pricing["output"]
 
+        if a.focus == "ai":
+            i += 1
+            ai_rec = run_stage(i, total, "AI Opportunity", run_ai, a.dossier, str(out_file("diagnostic_report.md")))
+            stages.append(ai_rec)
+            reports["AI Opportunity"] = ai_rec["output"]
+            combined = ("> Planning focus: AI revenue opportunities. Give AI bets extra attention, but still rank non-AI quick wins honestly.\n\n"
+                        + combined + "\n\n# AI Opportunity report\n\n" + ai_rec["output"])
+
         if a.feedback:
             i += 1
             disc = run_stage(i, total, "Discovery", run_discovery, a.feedback)
@@ -261,7 +274,7 @@ def main() -> None:
             combined += "\n\n# Customer Discovery report\n\n" + disc["output"]
 
         prio_input = str(out_file("diagnostic_report.md"))
-        if a.full or a.feedback:
+        if a.full or a.feedback or a.focus == "ai":
             prio_input = str(out_path("prioritization_input.md"))
             Path(prio_input).write_text(combined)
 
