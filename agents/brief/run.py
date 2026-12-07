@@ -31,6 +31,8 @@ def run(reports: dict | None = None, review_text: str | None = None,
 
     msg = (
         "## Company\n\n" + str(dossier.get("company", "company")) + "\n\n"
+        + ("## Basis\n\nPUBLIC INFORMATION ONLY. The company supplied nothing.\n\n" if dossier.get("_mode") == "public" else "")
+        +
         "## Computed metrics (ground truth)\n\n```json\n" + json.dumps(compute_metrics(dossier), indent=2) + "\n```\n\n"
         "## Computed pricing scenarios (ground truth)\n\n```json\n" + json.dumps(pricing_scenarios(dossier), indent=2) + "\n```\n\n"
         "## Reviewer report\n\n" + review_text + "\n\n## Stage reports\n"

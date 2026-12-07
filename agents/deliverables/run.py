@@ -16,6 +16,7 @@ from shared.paths import out_dir, out_file
 from agents.diagnostic.metrics import compute_metrics
 from agents.pricing_billing.pricing_math import pricing_scenarios
 from agents.reviewer.grounding import find_ungrounded
+from shared.dossier import is_public
 from .deck import build_deck
 from .docx_builder import build_docx
 from .prompt import SYSTEM_PROMPT
@@ -34,9 +35,11 @@ def _load_all() -> tuple:
     return reports, (rp.read_text() if rp.exists() else "(No review available.)")
 
 
-def _presenter(company: str, metrics: dict, scenarios: dict, reports: dict, review: str) -> dict:
+def _presenter(company: str, metrics: dict, scenarios: dict, reports: dict, review: str, public: bool = False) -> dict:
     msg = (
         f"## Company\n\n{company}\n\n"
+        + ("## Basis\n\nPUBLIC INFORMATION ONLY. The company supplied nothing; every figure comes from public filings.\n\n" if public else "")
+        +
         "## Computed metrics (ground truth)\n\n```json\n" + json.dumps(metrics, indent=2) + "\n```\n\n"
         "## Computed pricing scenarios (ground truth)\n\n```json\n" + json.dumps(scenarios, indent=2) + "\n```\n\n"
         "## Reviewer report (internal)\n\n" + review + "\n\n## Reports\n"
@@ -92,14 +95,14 @@ def run(reports: dict | None = None, review_text: str | None = None,
             sys.exit(f"{json_path} not found. Run without --rebuild first.")
         deck = parse_json(json_path.read_text())
     else:
-        deck = _presenter(company, metrics, scenarios, reports, review_text or "")
+        deck = _presenter(company, metrics, scenarios, reports, review_text or "", is_public(dossier))
     deck, warnings = validate(deck)
     json_path.write_text(json.dumps(deck, indent=2))
 
     flagged = find_ungrounded({**reports, "Deck": deck_text(deck)}, [dossier, metrics, scenarios]).get("Deck", []) if reports else []
 
     build_deck(deck, metrics, company, str(deliver_dir / "deck.pptx"))
-    build_docx(reports, company, str(deliver_dir / "report.docx")) if reports else None
+    build_docx(reports, company, str(deliver_dir / "report.docx"), is_public(dossier)) if reports else None
     (deliver_dir / "readout_prep.md").write_text(_prep_sheet(deck, flagged, warnings))
 
     lines = ["# Deliverables built", "",

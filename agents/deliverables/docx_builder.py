@@ -119,7 +119,7 @@ def _page_number(par):
     par._p.append(fld)
 
 
-def build_docx(reports: dict, company: str, path: str) -> None:
+def build_docx(reports: dict, company: str, path: str, public: bool = False) -> None:
     doc = Document()
     doc.styles["Normal"].font.name = "Calibri"
     doc.styles["Normal"].font.size = Pt(11)
@@ -141,7 +141,8 @@ def build_docx(reports: dict, company: str, path: str) -> None:
     p = doc.add_paragraph()
     run = p.add_run(f"Draft for discussion  |  {date.today():%B %Y}"); run.font.size = Pt(12)
     p = doc.add_paragraph()
-    add_inline(p, "_This document presents hypotheses based on aggregate figures supplied by the company. "
+    add_inline(p, ("_This document presents hypotheses based only on public filings and releases, without any internal or insider information. " if public else "_This document presents hypotheses based on aggregate figures supplied by the company. ")
+               + 
                   "The analysis is AI-assisted and was reviewed by a person. It is not a forecast or a guarantee._")
     doc.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
 

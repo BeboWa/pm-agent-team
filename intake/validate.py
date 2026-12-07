@@ -12,6 +12,8 @@ import re
 import sys
 from pathlib import Path
 
+from shared.dossier import is_public
+
 REQUIRED_NUMBERS = [
     "mrr_start", "new_mrr", "expansion_mrr", "contraction_mrr", "churned_mrr", "mrr_end",
     "customers_start", "new_customers", "churned_customers", "customers_end", "gross_margin",
@@ -50,7 +52,7 @@ def _strings(obj, path=""):
         yield path, obj
     elif isinstance(obj, dict):
         for k, v in obj.items():
-            if not str(k).startswith("_"):
+            if not str(k).startswith("_") and k != "url":
                 yield from _strings(v, f"{path}.{k}" if path else str(k))
     elif isinstance(obj, list):
         for i, v in enumerate(obj):
@@ -61,7 +63,68 @@ def _is_num(v) -> bool:
     return isinstance(v, (int, float)) and not isinstance(v, bool)
 
 
+def _numbers(obj):
+    if isinstance(obj, bool):
+        return
+    if isinstance(obj, (int, float)):
+        yield obj
+    elif isinstance(obj, dict):
+        for x in obj.values():
+            yield from _numbers(x)
+    elif isinstance(obj, list):
+        for x in obj:
+            yield from _numbers(x)
+
+
+def _scan_personal_data(d, errors, warnings):
+    # Aggregate dossiers must not contain personal data
+    for path, text in _strings(d):
+        if EMAIL.search(text):
+            errors.append(f"Possible email address in '{path}'. Remove personal data; only aggregate figures belong here.")
+        if SSN.search(text):
+            errors.append(f"Possible government ID number in '{path}'. Remove it.")
+        if any(_luhn(re.sub(r"\D", "", m.group())) for m in CARD.finditer(text) if 13 <= len(re.sub(r"\D", "", m.group())) <= 19):
+            errors.append(f"Possible payment card number in '{path}'. Remove it.")
+        if PHONE.search(text):
+            errors.append(f"Possible phone number in '{path}'. Remove personal data.")
+        if len(text) > 400:
+            warnings.append(f"'{path}' is long ({len(text)} characters). Keep notes short and free of customer names.")
+
+
+
+def _validate_public(d: dict) -> dict:
+    """Public-data mode: figures come from filings, so we check sourcing instead of arithmetic bridges."""
+    errors, warnings = [], []
+    if not isinstance(d.get("company"), str) or not d["company"].strip():
+        errors.append("'company' is required (a name for the report).")
+    sources = d.get("sources")
+    if not isinstance(sources, list) or not sources:
+        errors.append("Public-data mode needs 'sources': the filings or releases the figures come from.")
+    else:
+        for i, s in enumerate(sources):
+            if not isinstance(s, dict) or not s.get("label") or not str(s.get("url", "")).startswith("http"):
+                errors.append(f"sources[{i}] needs a 'label' and an http(s) 'url'.")
+    reported = d.get("reported")
+    if not isinstance(reported, dict) or not list(_numbers(reported)):
+        errors.append("Public-data mode needs a 'reported' block with at least one reported number.")
+    else:
+        for seg in reported.get("segments") or []:
+            name = seg.get("name", "a segment") if isinstance(seg, dict) else "a segment"
+            if isinstance(seg, dict):
+                p = seg.get("avg_monthly_churn_pct")
+                if p is not None and not (0 < p < 100):
+                    errors.append(f"'{name}' avg_monthly_churn_pct must be between 0 and 100 (for example 2.9).")
+                if not seg.get("source"):
+                    warnings.append(f"'{name}' has no 'source'. Say which filing each figure came from.")
+    warnings.append("Public-data mode: verify every figure against its cited source before presenting. Internal figures "
+                    "(CAC, discounting, pricing mix, payment failure rates) are unknown and will be listed as data gaps.")
+    _scan_personal_data(d, errors, warnings)
+    return {"errors": errors, "warnings": warnings}
+
+
 def validate_dossier(d: dict) -> dict:
+    if is_public(d):
+        return _validate_public(d)
     errors, warnings = [], []
 
     if not isinstance(d.get("company"), str) or not d["company"].strip():
@@ -124,18 +187,7 @@ def validate_dossier(d: dict) -> dict:
         if _is_num(f.get("paid")) and _is_num(nc) and nc and abs(f["paid"] - nc) / nc > 0.25:
             warnings.append(f"funnel.paid ({f['paid']:,}) and new_customers ({nc:,}) differ by more than 25%. Check they cover the same period.")
 
-    # Personal data scan: aggregate dossiers must not contain any
-    for path, text in _strings(d):
-        if EMAIL.search(text):
-            errors.append(f"Possible email address in '{path}'. Remove personal data; only aggregate figures belong here.")
-        if SSN.search(text):
-            errors.append(f"Possible government ID number in '{path}'. Remove it.")
-        if any(_luhn(re.sub(r"\D", "", m.group())) for m in CARD.finditer(text) if 13 <= len(re.sub(r"\D", "", m.group())) <= 19):
-            errors.append(f"Possible payment card number in '{path}'. Remove it.")
-        if PHONE.search(text):
-            errors.append(f"Possible phone number in '{path}'. Remove personal data.")
-        if len(text) > 400:
-            warnings.append(f"'{path}' is long ({len(text)} characters). Keep notes short and free of customer names.")
+    _scan_personal_data(d, errors, warnings)
 
     # Optional AI inputs (used by the AI Opportunity agent)
     ai = d.get("ai_inputs")

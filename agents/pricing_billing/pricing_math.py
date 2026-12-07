@@ -3,6 +3,8 @@
 All scenario inputs that are not in the dossier are ILLUSTRATIVE ASSUMPTIONS and are labeled as such.
 """
 
+from shared.dossier import base_monthly_revenue, is_public
+
 
 def pricing_scenarios(d: dict) -> dict:
     out = {"assumptions": []}
@@ -19,7 +21,7 @@ def pricing_scenarios(d: dict) -> dict:
         out["assumptions"].append("Recovery rates of 20/35/50% of involuntary churn are illustrative, not benchmarks.")
 
     # 2) Price increase vs. extra churn
-    mrr_end = d.get("mrr_end")
+    mrr_end = base_monthly_revenue(d)
     if mrr_end:
         rows = []
         for inc in (5, 10):
@@ -64,4 +66,6 @@ def pricing_scenarios(d: dict) -> dict:
         out["annual_plan_shift"] = rows
         out["assumptions"].append("Annual-plan discount of 15% is an assumption. Retention benefit of annual plans is NOT modeled; the agent must reason about it qualitatively.")
 
+    if is_public(d):
+        out["assumptions"].append("Public-data mode: only public filings are available. Pricing mix, discounting and payment failure rates are unknown, so most scenarios are skipped and the base is approximate monthly revenue, not true recurring revenue.")
     return out

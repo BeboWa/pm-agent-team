@@ -1,0 +1,58 @@
+{
+  "_mode": "public",
+  "_note": "Built only from public filings and press releases. Not insider data. Verify each figure against its source before use.",
+  "company": "Zoom Communications (public information only)",
+  "description": "Communications and collaboration software sold two ways: Enterprise (sales-led, seat-based, expanding into phone, contact center and AI) and Online (self-serve, monthly and annual plans).",
+  "stage": "Public company (NASDAQ: ZM)",
+  "period": "Fiscal year ended January 31, 2026, plus quarters through October 31, 2026",
+  "reported": {
+    "revenue_fy_usd": 4868800000,
+    "revenue_latest_quarter_usd": 1290600000,
+    "approx_monthly_revenue_usd": 430200000,
+    "segments": [
+      {
+        "name": "Enterprise",
+        "revenue_fy_usd": 2934100000,
+        "net_dollar_expansion_pct": 99,
+        "net_dollar_expansion_history": {"FY24": 101, "FY25": 98, "FY26": 98, "Q1 FY27": 99},
+        "source": "s1, s3"
+      },
+      {
+        "name": "Online",
+        "revenue_fy_usd": 1934700000,
+        "avg_monthly_churn_pct": 2.9,
+        "pct_mrr_from_16m_plus_customers": 75.7,
+        "source": "s2, s4, s5"
+      }
+    ],
+    "latest_quarter": {
+      "label": "Q3 FY27 (quarter ended October 31, 2026)",
+      "total_yoy_pct": 4.9,
+      "enterprise_revenue_usd": 805400000,
+      "enterprise_yoy_pct": 8.6,
+      "online_revenue_usd": 485300000,
+      "online_yoy_pct": -0.6,
+      "source": "s5"
+    },
+    "customers_over_100k_trailing_12m": 4732,
+    "ai": {"ai_companion_paid_users_yoy_pct": 184, "my_notes_licensed_users": 1500000, "source": "s3"}
+  },
+  "sources": [
+    {"id": "s1", "label": "Zoom Form 10-K, fiscal year ended January 31, 2026", "url": "https://www.sec.gov/Archives/edgar/data/1585521/000158552126000030/zm-20260131.htm"},
+    {"id": "s2", "label": "Zoom Q4 and fiscal 2026 results (Feb 25, 2026)", "url": "https://www.barchart.com/story/news/424558/zoom-communications-reports-fourth-quarter-and-fiscal-year-2026-financial-results"},
+    {"id": "s3", "label": "Zoom Q1 fiscal 2027 results (May 21, 2026)", "url": "https://investors.zoom.us/node/14386/html"},
+    {"id": "s4", "label": "Zoom Q2 fiscal 2027 results", "url": "https://investors.zoom.us/node/14596/pdf"},
+    {"id": "s5", "label": "Zoom Q3 fiscal 2027 results (Nov 23, 2026)", "url": "https://investors.zoom.us/node/14841/pdf"}
+  ],
+  "qualitative": [
+    "Enterprise net dollar expansion has been below 100% for two fiscal years, which the 10-K attributes to slower hiring and seat downsells at existing customers.",
+    "Online revenue is roughly flat: up about 1% in fiscal 2026 and down 0.6% year over year in Q3 FY27.",
+    "Enterprise revenue growth accelerated to 8.6% year over year in Q3 FY27, which the company calls its strongest pace in 13 quarters.",
+    "Customers contributing over $100,000 in trailing 12 months revenue grew 8.5% year over year to 4,732 in Q3 FY27.",
+    "AI Companion paid users grew 184% year over year as of Q1 FY27, and the company reports paid AI in each of its top 10 Zoom Customer Experience deals in Q4 FY26."
+  ],
+  "known_constraints": [
+    "Outside-in analysis: internal figures such as CAC, discounting, pricing mix, payment failures and the causes of churn are unknown.",
+    "Online churn is the latest disclosed average monthly rate (Q2 FY27); Enterprise expansion is the latest disclosed trailing 12-month rate (Q1 FY27)."
+  ]
+}

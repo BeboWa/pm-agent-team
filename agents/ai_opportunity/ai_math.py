@@ -9,15 +9,19 @@ Optional dossier block `ai_inputs` (all fields optional):
 """
 
 
+from shared.dossier import base_monthly_revenue, is_public
+
+
 def ai_scenarios(d: dict) -> dict:
     out = {"assumptions": []}
     ai = d.get("ai_inputs") or {}
-    mrr, cust = d.get("mrr_end"), d.get("customers_end")
+    mrr, cust = base_monthly_revenue(d), d.get("customers_end")
     gm = d.get("gross_margin")
 
     # 1) AI add-on: price as % of ARPA, share of customers who buy it, serving cost as % of AI revenue
-    if mrr and cust:
-        out["arpa_monthly"] = round(mrr / cust, 1)
+    if mrr:
+        if cust:
+            out["arpa_monthly"] = round(mrr / cust, 1)
         rows = []
         for price_pct in (10, 20):
             for attach in (5, 10, 20):
@@ -68,5 +72,7 @@ def ai_scenarios(d: dict) -> dict:
              "annual_saving": round(tickets * cpt * r / 100 * 12)} for r in (10, 20, 30)]
         out["assumptions"].append("Deflection rates of 10/20/30% are illustrative. Deflected tickets may carry some residual handling cost.")
 
+    if is_public(d):
+        out["assumptions"].append("Public-data mode: the base is approximate monthly revenue from public filings (quarterly revenue divided by 3), not true recurring revenue, and no customer-level data is available.")
     out["ai_inputs_used"] = ai
     return out

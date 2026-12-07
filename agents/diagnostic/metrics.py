@@ -1,4 +1,7 @@
 """Deterministic SaaS metrics. The LLM interprets these; it does not calculate them."""
+import re
+
+from shared.dossier import is_public
 
 
 def _div(a, b):
@@ -8,7 +11,50 @@ def _div(a, b):
         return None
 
 
+def _annualize(monthly_pct: float) -> float:
+    """Annual churn from an average monthly churn rate, both in percent."""
+    return (1 - (1 - monthly_pct / 100) ** 12) * 100
+
+
+def compute_public_metrics(d: dict) -> dict:
+    """Metrics for public-data mode: only what filings disclose, plus clearly derived values."""
+    r = d.get("reported") or {}
+    m = {"public_basis": True}
+    if r.get("revenue_fy_usd"):
+        m["revenue_fy_usd"] = r["revenue_fy_usd"]
+    if r.get("revenue_latest_quarter_usd"):
+        m["annualized_revenue_run_rate_usd"] = r["revenue_latest_quarter_usd"] * 4
+    segs = []
+    for seg in r.get("segments") or []:
+        rev = seg.get("revenue_fy_usd")
+        s = {"name": seg.get("name", "Segment")}
+        nde = seg.get("net_dollar_expansion_pct")
+        if nde is not None:
+            s["net_dollar_expansion_pct"] = nde
+            s["net_expansion_gap_to_100_pct"] = round(max(0, 100 - nde), 1)
+            if rev:
+                s["revenue_gap_to_100_pct_usd_approx"] = round(rev * s["net_expansion_gap_to_100_pct"] / 100)
+        p = seg.get("avg_monthly_churn_pct")
+        if p:
+            s["avg_monthly_churn_pct"] = p
+            s["annualized_churn_pct"] = round(_annualize(p), 1)
+            s["implied_avg_lifetime_months"] = round(100 / p, 1)
+            if rev:
+                s["revenue_exposed_to_churn_usd"] = round(rev * _annualize(p) / 100)
+                s["churn_cut_exposure_reduction_usd"] = {
+                    f"{cut}_pt": round(rev * (_annualize(p) - _annualize(p - cut)) / 100)
+                    for cut in (0.3, 0.5, 0.8) if p - cut > 0}
+        if seg.get("pct_mrr_from_16m_plus_customers") is not None:
+            s["pct_mrr_from_16m_plus_customers"] = seg["pct_mrr_from_16m_plus_customers"]
+        segs.append(s)
+    if segs:
+        m["segment_metrics"] = segs
+    return m
+
+
 def compute_metrics(d: dict) -> dict:
+    if is_public(d):
+        return compute_public_metrics(d)
     m = {}
     start = d.get("mrr_start")
     end = d.get("mrr_end")

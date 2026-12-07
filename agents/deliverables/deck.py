@@ -48,6 +48,29 @@ def scorecard_rows(m: dict) -> list:
     return rows
 
 
+def public_scorecard_rows(m: dict) -> list:
+    """Scorecard for public-data mode: every row says whether it was reported or computed."""
+    rows = []
+    if "revenue_fy_usd" in m:
+        rows.append(("Revenue, latest fiscal year", money(m["revenue_fy_usd"]), "Reported"))
+    if "annualized_revenue_run_rate_usd" in m:
+        rows.append(("Latest quarter, annualized", money(m["annualized_revenue_run_rate_usd"]), "Computed"))
+    for s in m.get("segment_metrics", []):
+        n = s["name"]
+        if "net_dollar_expansion_pct" in s:
+            rows.append((f"{n}: net dollar expansion", f"{s['net_dollar_expansion_pct']:g}%", "Reported"))
+            if "revenue_gap_to_100_pct_usd_approx" in s:
+                rows.append((f"{n}: revenue gap to 100% (approx.)", money(s["revenue_gap_to_100_pct_usd_approx"]), "Computed"))
+        if "avg_monthly_churn_pct" in s:
+            rows.append((f"{n}: average monthly churn", f"{s['avg_monthly_churn_pct']:g}%", "Reported"))
+            rows.append((f"{n}: annualized churn", f"{s['annualized_churn_pct']:g}%", "Computed"))
+            if "revenue_exposed_to_churn_usd" in s:
+                rows.append((f"{n}: revenue exposed to churn, per year", money(s["revenue_exposed_to_churn_usd"]), "Computed, gross"))
+        if "pct_mrr_from_16m_plus_customers" in s:
+            rows.append((f"{n}: MRR from customers of 16+ months", f"{s['pct_mrr_from_16m_plus_customers']:g}%", "Reported"))
+    return rows[:10]
+
+
 def _tb(slide, x, y, w, h, text, size, bold=False, color=NAVY, align=PP_ALIGN.LEFT, anchor=MSO_ANCHOR.TOP):
     box = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
     tf = box.text_frame
@@ -128,7 +151,8 @@ def build_deck(deck: dict, metrics: dict, company: str, path: str) -> None:
     slides = {x["slot"]: x for x in deck["slides"]}
     content(slides["diagnosis"])
 
-    rows = scorecard_rows(metrics)
+    public = bool(metrics.get("public_basis"))
+    rows = public_scorecard_rows(metrics) if public else scorecard_rows(metrics)
     if rows:
         sl = prs.slides.add_slide(blank)
         n += 1
@@ -139,7 +163,7 @@ def build_deck(deck: dict, metrics: dict, company: str, path: str) -> None:
             tbl.columns[i].width = Inches(w)
         for r_i in range(len(rows) + 1):
             tbl.rows[r_i].height = Inches(0.46)
-            vals = ("Metric", "Value", "Rule of thumb") if r_i == 0 else rows[r_i - 1]
+            vals = ("Metric", "Value", "Basis" if public else "Rule of thumb") if r_i == 0 else rows[r_i - 1]
             for c_i, val in enumerate(vals):
                 cell = tbl.cell(r_i, c_i)
                 cell.fill.solid()
@@ -152,7 +176,7 @@ def build_deck(deck: dict, metrics: dict, company: str, path: str) -> None:
                 run.font.bold = (r_i == 0) or (c_i == 1)
                 run.font.color.rgb = WHITE if r_i == 0 else NAVY
         _tb(sl, 0.7, 1.95 + 0.46 * (len(rows) + 1) + 0.2, 11.9, 0.6,
-            "Figures supplied by the company; calculations done in code. Rules of thumb vary by segment and stage.", 12, color=GRAY)
+            ("Figures from public filings and releases; derived values are computed in code. Verify against the cited sources." if public else "Figures supplied by the company; calculations done in code. Rules of thumb vary by segment and stage."), 12, color=GRAY)
         _notes(sl, "Walk through the three or four numbers that matter most to this company. Be clear these come from the figures they supplied, and that rules of thumb are guides, not targets.")
 
     for slot in ("leaks", "bets", "pricing", "plan", "decisions", "risks"):
@@ -163,7 +187,7 @@ def build_deck(deck: dict, metrics: dict, company: str, path: str) -> None:
     _chrome(sl, "How to read this", footer, n)
     _bullets(sl, [
         "These are hypotheses to validate, not forecasts or guarantees.",
-        "Built from aggregate figures you supplied. No customer-level data was used.",
+        ("Built only from public filings and releases. No internal or insider information was used." if public else "Built from aggregate figures you supplied. No customer-level data was used."),
         "The analysis is AI-assisted and was reviewed by a person before delivery.",
         "Scenario figures depend on the stated assumptions. Test before committing.",
     ], 0.7, 1.95, 11.9)

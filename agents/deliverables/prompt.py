@@ -31,6 +31,7 @@ The seven slots, in this order:
 
 Rules:
 - Slide titles state the takeaway, at most 10 words. Each slide has 3 to 5 bullets of at most 22 words each.
+- If the basis is public information only, say "based on public filings" where relevant, never imply the company supplied figures, and put every internal unknown (CAC, discounting, pricing mix, payment failures) on the risks slide as "validate with the company".
 - Client-facing language: plain, direct, no internal jargon. Never mention "agents", "the pipeline", "the Reviewer" or "AI" on slides.
 - Every number must come from the computed metrics, the computed scenarios, or the reports provided. NEVER introduce a new figure. Label estimates and scenarios as estimates, with the key assumption in a few words.
 - Be honest about uncertainty. Frame everything as hypotheses to validate, not guarantees or forecasts.

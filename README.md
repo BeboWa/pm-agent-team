@@ -79,6 +79,17 @@ python -m agents.orchestrator.run client_dossier.json --full --focus ai --client
 
 `--focus ai` adds the AI Opportunity agent after the Diagnostic. Prioritization then weighs AI bets alongside everything else (and still ranks non-AI quick wins honestly). The scenario math (add-on revenue and its effect on gross margin, churn saved, break-even pricing for a given inference cost) is computed in code, and any claim about the market is labeled unverified for the Reviewer to catch.
 
+## Public-data mode (analyze a company from public filings only)
+
+For a public company you cannot ask for numbers. Set `"_mode": "public"` in the dossier and supply a `reported` block (revenue, segment retention or churn rates, and so on) plus a `sources` list with a label and link for every filing or release the figures come from. The validator then checks sourcing instead of the revenue bridge. Reported figures are kept apart from computed ones (annualized churn, revenue exposed to churn), the deck labels every scorecard row as Reported or Computed, and everything only the company knows (CAC, discounting, pricing mix, payment failures) is listed as a data gap. See `examples/public_zoom_dossier.json`.
+
+```bash
+python -m agents.orchestrator.run examples/public_zoom_dossier.json --full --focus ai \
+  --context examples/public_zoom_context.json --client "Zoom public case"
+```
+
+Verify every figure against its cited source before publishing anything.
+
 ## Protecting client data
 
 Before handling a real client's figures, read `docs/security-checklist.md` and run:

@@ -21,6 +21,9 @@ The pipeline runs on a one-page **dossier** (a JSON file of aggregate figures). 
 - Personal data: email addresses, phone numbers, ID numbers, payment card numbers
 - Missing consent record for real client data (warning)
 
+## Public companies (no intake form)
+For a public company analyzed from filings alone, build the dossier by hand in public-data mode (see `examples/public_zoom_dossier.json`): `"_mode": "public"`, a `reported` block, and a `sources` list with a link for every figure.
+
 ## Optional: AI inputs
 For the AI Opportunity agent you can add an `ai_inputs` block to a dossier (all fields optional):
 `inference_cost_per_active_account_month`, `target_gross_margin` (fraction), `support_tickets_per_month`, `cost_per_ticket`. They make the AI scenario math specific to the company; without them it uses clearly labeled illustrative assumptions.

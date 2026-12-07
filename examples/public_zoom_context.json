@@ -1,0 +1,5 @@
+{
+  "company": "Zoom (outside-in analysis)",
+  "goal": "Show where public disclosures point to the biggest revenue levers, and what would need validating with the company",
+  "constraints": ["Public information only; no access to internal data", "Hypotheses to validate, not recommendations Zoom has asked for"]
+}

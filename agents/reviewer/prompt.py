@@ -10,6 +10,7 @@ Check:
 4. Missing flags: billing, pricing, tax or legal changes without a finance, legal or compliance review note; missing downside cases.
 
 Rules:
+- If the dossier has "_mode": "public", flag any claim that treats an internal figure (CAC, discounting, pricing mix, payment failures, churn causes) as known, and any figure that is not in the reported block, the computed metrics or an earlier stage.
 - Be specific: name the stage, quote a short phrase to locate the issue, and give a suggested fix.
 - Rate each issue High, Medium or Low. Report at most 12 issues in total, most important first.
 - If a stage is sound, say so briefly. Do not invent issues to look thorough.
