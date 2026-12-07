@@ -22,12 +22,12 @@ import shutil
 import subprocess
 import sys
 import time
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from intake.validate import validate_dossier
 from shared import llm, paths
-from shared.paths import out_dir, out_file, out_path
+from shared.paths import out_dir, out_file, out_path, slugify
 from agents.diagnostic.run import run as run_diagnostic
 from agents.discovery.run import run as run_discovery
 from agents.pricing_billing.run import run as run_pricing
@@ -148,10 +148,6 @@ def log_to_evals(company: str, stages: list, wall: float, manual_minutes) -> Non
                     round(sum(s["cost"] for s in stages), 4), note])
 
 
-def slugify(name: str) -> str:
-    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-") or "client"
-
-
 def sha256(path: str) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()[:16]
 
@@ -163,8 +159,27 @@ def git_commit() -> str:
         return "unknown"
 
 
+def runs_dir_warning(runs_dir):
+    """Warn if client runs would sit inside a git repo without being ignored (they could be committed by mistake)."""
+    p = Path(runs_dir).expanduser().resolve()
+    probe = p
+    while not probe.exists() and probe != probe.parent:
+        probe = probe.parent
+    try:
+        top = subprocess.run(["git", "-C", str(probe), "rev-parse", "--show-toplevel"], capture_output=True, text=True, timeout=5)
+        if top.returncode != 0:
+            return None  # not inside any git repo
+        ignored = subprocess.run(["git", "-C", top.stdout.strip(), "check-ignore", "-q", str(p / "probe")], timeout=5).returncode == 0  # probe inside: a not-yet-created folder still matches "runs/"
+    except Exception:
+        return None
+    if ignored:
+        return None
+    return (f"Client runs folder {p} is inside a git repository and is not ignored, so client data could be committed by mistake. "
+            "Use a folder outside the repo, for example: export PM_RUNS_DIR=~/ClientRuns")
+
+
 def make_run_dir(client: str, runs_dir: str) -> Path:
-    base = Path(runs_dir) / slugify(client)
+    base = Path(runs_dir).expanduser() / slugify(client)
     stamp = datetime.now().strftime("%Y-%m-%d_%H%M")
     run_dir, n = base / stamp, 1
     while run_dir.exists():
@@ -174,12 +189,13 @@ def make_run_dir(client: str, runs_dir: str) -> Path:
     return run_dir
 
 
-def write_manifest(status: str, client, company: str, inputs: dict, stages: list, wall: float, validation: dict, failed_stage=None) -> None:
+def write_manifest(status: str, client, company: str, inputs: dict, stages: list, wall: float, validation: dict, failed_stage=None, delete_after=None) -> None:
     manifest = {
         "status": status,
         "failed_stage": failed_stage,
         "client": client,
         "company": company,
+        "delete_after": delete_after,
         "created": datetime.now().isoformat(timespec="seconds"),
         "model": llm.MODEL,
         "code_version": git_commit(),
@@ -210,7 +226,8 @@ def main() -> None:
     ap.add_argument("--focus", choices=["ai"], help="Add a focus area. ai: run the AI Opportunity agent and have Prioritization weigh AI bets")
     ap.add_argument("--no-log", action="store_true", help="Do not append a row to evals/results.csv")
     ap.add_argument("--client", help="Client name: saves everything under runs/<client>/<timestamp>/ with a manifest")
-    ap.add_argument("--runs-dir", default="runs", help="Parent folder for --client runs (default: runs)")
+    ap.add_argument("--runs-dir", default=os.environ.get("PM_RUNS_DIR", "runs"), help="Parent folder for --client runs (default: $PM_RUNS_DIR, else ./runs)")
+    ap.add_argument("--retain-days", type=int, default=30, help="With --client: record a delete-after date this many days out (default 30). Nothing deletes automatically; run scripts/purge_client_data.py --expired")
     ap.add_argument("--skip-validation", action="store_true", help="Run even if the dossier has validation errors")
     a = ap.parse_args()
 
@@ -228,8 +245,14 @@ def main() -> None:
         sys.exit("ANTHROPIC_API_KEY is not set. Run: export ANTHROPIC_API_KEY=your_key")
 
     company = dossier.get("company", "company")
+    delete_after = None
     if a.client:
+        warning = runs_dir_warning(a.runs_dir)
+        if warning:
+            print(f"warning: {warning}")
         run_dir = make_run_dir(a.client, a.runs_dir)
+        if a.retain_days:
+            delete_after = (date.today() + timedelta(days=a.retain_days)).isoformat()
         paths.set_out_dir(run_dir)
         inputs = {}
         for key, src in (("dossier", a.dossier), ("feedback", a.feedback), ("context", a.context)):
@@ -239,6 +262,8 @@ def main() -> None:
                 shutil.copy(src, dest)
                 inputs[key] = str(dest)
         print(f"Run folder: {run_dir}")
+        if delete_after:
+            print(f"Delete after: {delete_after}  (when due, run: python scripts/purge_client_data.py --expired --runs-dir {Path(a.runs_dir).expanduser()})")
     else:
         inputs = {"dossier": a.dossier, "feedback": a.feedback, "context": a.context}
     total = 3 + (1 if a.feedback else 0) + (7 if a.full else 0) + (1 if a.focus == "ai" else 0)
@@ -312,13 +337,13 @@ def main() -> None:
     except Exception as e:  # stop cleanly, show what finished
         print(f"\nPipeline stopped at stage {i}: {type(e).__name__}: {e}")
         print(f"Completed stages are saved in {out_dir()}. Fix the issue and re-run.")
-        write_manifest("failed", a.client, company, inputs, stages, time.time() - wall_start, validation, failed_stage=i)
+        write_manifest("failed", a.client, company, inputs, stages, time.time() - wall_start, validation, failed_stage=i, delete_after=delete_after)
         sys.exit(1)
 
     wall = time.time() - wall_start
     summary = build_summary(company, stages, wall, a.manual_minutes)
     out_path("pipeline_summary.md").write_text(summary)
-    write_manifest("completed", a.client, company, inputs, stages, wall, validation)
+    write_manifest("completed", a.client, company, inputs, stages, wall, validation, delete_after=delete_after)
     if not a.no_log:
         log_to_evals(company, stages, wall, a.manual_minutes)
     print("\n" + summary)

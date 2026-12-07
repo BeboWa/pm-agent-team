@@ -4,6 +4,7 @@ By default everything goes in ./outputs. The Orchestrator's --client option poin
 runs/<client>/<timestamp>/ so each client's work stays separate. Override with PM_OUTPUT_DIR.
 """
 import os
+import re
 from pathlib import Path
 
 
@@ -25,3 +26,8 @@ def out_path(name: str) -> Path:
 
 def set_out_dir(path) -> None:
     os.environ["PM_OUTPUT_DIR"] = str(path)
+
+
+def slugify(name: str) -> str:
+    """Folder-safe client name: 'Acme Inc.' -> 'acme-inc'."""
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-") or "client"

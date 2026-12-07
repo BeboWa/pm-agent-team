@@ -79,6 +79,25 @@ python -m agents.orchestrator.run client_dossier.json --full --focus ai --client
 
 `--focus ai` adds the AI Opportunity agent after the Diagnostic. Prioritization then weighs AI bets alongside everything else (and still ranks non-AI quick wins honestly). The scenario math (add-on revenue and its effect on gross margin, churn saved, break-even pricing for a given inference cost) is computed in code, and any claim about the market is labeled unverified for the Reviewer to catch.
 
+## Protecting client data
+
+Before handling a real client's figures, read `docs/security-checklist.md` and run:
+
+```bash
+export PM_RUNS_DIR=~/ClientRuns        # keep client work outside the code folder
+bash scripts/preflight_security.sh     # checks encryption, secrets and git hygiene
+```
+
+Runs record a delete-after date (30 days by default). When it is time:
+
+```bash
+python scripts/purge_client_data.py --client "Acme Inc"          # shows what would be deleted
+python scripts/purge_client_data.py --client "Acme Inc" --yes    # deletes it and writes a confirmation for the client
+python scripts/purge_client_data.py --expired --yes              # deletes everything past its date
+```
+
+Templates for lawyer review: `docs/data-handling.md` and `docs/pilot-agreement-outline.md`. These are drafts, not legal advice.
+
 ## Separate folder per client
 
 ```bash
